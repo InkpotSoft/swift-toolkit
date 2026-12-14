@@ -87,6 +87,13 @@ protocol EditingActionsControllerDelegate: AnyObject {
     func editingActionsDidPreventCopy(_ editingActions: EditingActionsController)
     func editingActions(_ editingActions: EditingActionsController, shouldShowMenuForSelection selection: Selection) -> Bool
     func editingActions(_ editingActions: EditingActionsController, canPerformAction action: EditingAction, for selection: Selection) -> Bool
+    @available(iOS 13.0, *)
+    func editingActions(_ editingActions: EditingActionsController, buildEditMenuWith builder: any UIMenuBuilder)
+}
+
+extension EditingActionsControllerDelegate {
+    @available(iOS 13.0, *)
+    func editingActions(_ editingActions: EditingActionsController, buildEditMenuWith builder: any UIMenuBuilder) {}
 }
 
 /// Handles the authorization and check of editing actions.
@@ -169,12 +176,18 @@ final class EditingActionsController {
         }
     }
 
+    private func shouldKeepNativeMenu(_ action: EditingAction) -> Bool {
+        guard actions.contains(action), isActionAllowed(action) else { return false }
+        guard selection != nil else { return true }
+        return canPerformAction(action)
+    }
+
     @available(iOS 13.0, *)
     func buildMenu(with builder: UIMenuBuilder) {
-        if !canPerformAction(.lookup) {
+        if !shouldKeepNativeMenu(.lookup) {
             builder.remove(menu: .lookup)
         }
-        if !canPerformAction(.share) {
+        if !shouldKeepNativeMenu(.share) {
             builder.remove(menu: .share)
         }
 
@@ -182,6 +195,9 @@ final class EditingActionsController {
         // Expansion setting which allows to copy the selection.
         // To reproduce, comment out and select Japanese text on a PDF.
         builder.remove(menu: .learn)
+        if #available(iOS 17.0, *) {
+            builder.remove(menu: .autoFill)
+        }
 
         // Custom actions are inserted into the selection edit menu via
         // `buildMenu` only on iOS 16+, where `UIEditMenuInteraction` consults
@@ -211,6 +227,13 @@ final class EditingActionsController {
             let menu = UIMenu(title: "", options: .displayInline, children: customActions)
             builder.insertChild(menu, atStartOfMenu: .standardEdit)
         }
+    }
+
+    @available(iOS 13.0, *)
+    func notifyDelegateBuildEditMenu(with builder: UIMenuBuilder) {
+        guard builder.system === UIMenuSystem.context else { return }
+        guard selection == nil || isEnabled else { return }
+        delegate?.editingActions(self, buildEditMenuWith: builder)
     }
 
     func updateSharedMenuController() {

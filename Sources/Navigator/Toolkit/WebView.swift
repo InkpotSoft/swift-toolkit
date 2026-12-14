@@ -39,6 +39,7 @@ final class WebView: WKWebView {
 
     override func buildMenu(with builder: any UIMenuBuilder) {
         editingActions.buildMenu(with: builder)
+        editingActions.notifyDelegateBuildEditMenu(with: builder)
 
         // Don't call super as it is the only way to remove the
         // "Copy Link with Highlight" menu item.

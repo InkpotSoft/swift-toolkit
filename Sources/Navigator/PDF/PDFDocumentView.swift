@@ -106,6 +106,7 @@ public final class PDFDocumentView: PDFView {
     @available(iOS 13.0, *)
     override public func buildMenu(with builder: UIMenuBuilder) {
         editingActions.buildMenu(with: builder)
+        editingActions.notifyDelegateBuildEditMenu(with: builder)
         super.buildMenu(with: builder)
     }
 

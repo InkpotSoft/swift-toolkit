@@ -50,6 +50,13 @@ public struct Selection {
     ///         }
     ///     }
     func navigator(_ navigator: SelectableNavigator, canPerformAction action: EditingAction, for selection: Selection) -> Bool
+
+    /// Customizes the contextual edit menu built for a text selection.
+    ///
+    /// Called only for `UIMenuSystem.context` after Readium applies its
+    /// baseline editing-action filtering.
+    @available(iOS 13.0, *)
+    func navigator(_ navigator: SelectableNavigator, buildEditMenuWith builder: any UIMenuBuilder)
 }
 
 public extension SelectableNavigatorDelegate {
@@ -60,4 +67,7 @@ public extension SelectableNavigatorDelegate {
     func navigator(_ navigator: SelectableNavigator, canPerformAction action: EditingAction, for selection: Selection) -> Bool {
         true
     }
+
+    @available(iOS 13.0, *)
+    func navigator(_ navigator: SelectableNavigator, buildEditMenuWith builder: any UIMenuBuilder) {}
 }
